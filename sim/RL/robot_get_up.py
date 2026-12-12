@@ -1,3 +1,7 @@
+"""
+This is a hard-coded referance for get up the robot.
+"""
+
 import argparse
 import time
 
