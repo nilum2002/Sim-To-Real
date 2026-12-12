@@ -19,7 +19,7 @@ def make_env():
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--timesteps", type=int, default=200_000)
+    parser.add_argument("--timesteps", type=int, default=500_000)
     parser.add_argument("--n-envs", type=int, default=N_ENVS)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument(
