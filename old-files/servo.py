@@ -1,4 +1,4 @@
-from machine import PWM
+from machine import PWM, Pin
 import math
 
 # originally by Radomir Dopieralski http://sheep.art.pl
@@ -22,6 +22,7 @@ class Servo:
         self.us = 0
         self.freq = freq
         self.angle = angle
+        self.pin = pin
         self.pwm = PWM(pin, freq=freq, duty=0)
 
     def write_us(self, us):
@@ -41,3 +42,8 @@ class Servo:
         total_range = self.max_us - self.min_us
         us = self.min_us + total_range * degrees // self.angle
         self.write_us(us)
+        
+    def deinit(self):
+        self.pwm.deinit()
+        Pin(self.pin, Pin.OUT).value(0)
+        print("PWM channels released")
