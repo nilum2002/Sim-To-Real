@@ -5,10 +5,10 @@ import mujoco.viewer
 import numpy as np
 from stable_baselines3 import PPO
 
-from robo1_env import Robo1GetupEnv
+from robot_env import Robo1GetupEnv
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-MODEL_PATH = SCRIPT_DIR / "robo1_getup_ppo.zip"
+MODEL_PATH = SCRIPT_DIR / "robo_getup_ppo.zip"
 
 
 def resolve_xml_path() -> Path:

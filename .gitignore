@@ -1,1 +1,4 @@
 venv
+SelfRisingRobot/
+__pycache__/
+*.py[cod]
