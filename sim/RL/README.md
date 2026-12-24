@@ -1,5 +1,18 @@
 ## RL training and Simulation in MuJoCo
 
+## PPO interaction loop
+
+The PPO policy observes the robot state and chooses two servo target adjustments. The MuJoCo environment applies those actions, advances the simulation, and returns the next observation and reward.
+
+```mermaid
+flowchart LR
+    P["PPO agent<br/>Stable-Baselines3"]
+    E["Robot environment<br/>Gymnasium + MuJoCo"]
+    P -->|"Action aₜ<br/>2 servo adjustments, each in [-1, 1]"| E
+    E -->|"Observation sₜ₊₁<br/>roll, pitch, servo targets"| P
+    E -->|"Reward rₜ₊₁<br/>upright progress, stability, posture"| P
+```
+
 # File Structure
 
 - `robo1.xml` — MuJoCo robot model and ground setup.
