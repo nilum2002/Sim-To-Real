@@ -1,49 +1,84 @@
-from machine import PWM, Pin
-import math
 
-# originally by Radomir Dopieralski http://sheep.art.pl
-# from https://bitbucket.org/thesheep/micropython-servo
+from machine import Pin, PWM
 
-class Servo:
-    """
-    A simple class for controlling hobby servos.
 
-    Args:
-        pin (machine.Pin): The pin where servo is connected. Must support PWM.
-        freq (int): The frequency of the signal, in hertz.
-        min_us (int): The minimum signal length supported by the servo.
-        max_us (int): The maximum signal length supported by the servo.
-        angle (int): The angle between the minimum and maximum positions.
+class servo:
 
-    """
-    def __init__(self, pin, freq=50, min_us=600, max_us=2400, angle=180):
+    def __init__(
+        self,
+        pin,
+        freq=50,
+        min_us=600,
+        max_us=2400,
+        min_angle=0,
+        max_angle=180
+    ):
+        self.freq = freq
         self.min_us = min_us
         self.max_us = max_us
-        self.us = 0
-        self.freq = freq
-        self.angle = angle
-        self.pin = pin
-        self.pwm = PWM(pin, freq=freq, duty=0)
 
-    def write_us(self, us):
-        """Set the signal to be ``us`` microseconds long. Zero disables it."""
-        if us == 0:
-            self.pwm.duty(0)
-            return
-        us = min(self.max_us, max(self.min_us, us))
-        duty = us * 1024 * self.freq // 1000000
-        self.pwm.duty(duty)
+        self.min_angle = min_angle
+        self.max_angle = max_angle
 
-    def write_angle(self, degrees=None, radians=None):
-        """Move to the specified angle in ``degrees`` or ``radians``."""
-        if degrees is None:
-            degrees = math.degrees(radians)
-        degrees = degrees % 360
-        total_range = self.max_us - self.min_us
-        us = self.min_us + total_range * degrees // self.angle
-        self.write_us(us)
-        
+        self.current_angle = None
+        self._last_pulse_ns = None
+
+        if freq <= 0:
+            raise ValueError("Invalid PWM frequency")
+
+        if max_angle <= min_angle:
+            raise ValueError("Invalid angle range")
+
+        if not 0 < min_us < max_us < 1000000 / freq:
+            raise ValueError("Invalid pulse width range")
+
+        # Precalculate the conversion factor
+        self._conversion_factor = (
+            (max_us - min_us) * 1000
+            / (max_angle - min_angle)
+        )
+
+        self._min_ns = min_us * 1000
+
+        # Initialize PWM before using duty_ns()
+        self._motor = PWM(
+            Pin(pin),
+            freq=freq,
+            duty_u16=0
+        )
+
+    def move(self, angle):
+
+        angle = max(
+            self.min_angle,
+            min(self.max_angle, angle)
+        )
+
+        pulse_ns = int(
+            self._min_ns
+            + (angle - self.min_angle)
+            * self._conversion_factor
+        )
+
+        if pulse_ns != self._last_pulse_ns:
+
+            self._motor.duty_ns(pulse_ns)
+            self._last_pulse_ns = pulse_ns
+
+        self.current_angle = angle
+
+    def write(self, angle):
+        self.move(angle)
+
+    def read(self):
+        """Return the commanded angle."""
+        return self.current_angle
+
+    def disable(self):
+        self._motor.duty_ns(0)
+        self._last_pulse_ns = None
+        self.current_angle = None
+
     def deinit(self):
-        self.pwm.deinit()
-        Pin(self.pin, Pin.OUT).value(0)
-        print("PWM channels released")
+        self._motor.deinit()
+
