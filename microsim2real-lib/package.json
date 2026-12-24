@@ -1,0 +1,13 @@
+{
+    "urls": [
+        ["microsim2real/__init__.py", "microsim2real/__init__.py"],
+        ["microsim2real/sensors/__init__.py", "microsim2real/sensors/__init__.py"],
+        ["microsim2real/sensors/imu.py", "microsim2real/sensors/imu.py"],
+        ["microsim2real/sensors/mpu6050.py", "microsim2real/sensors/mpu6050.py"],
+        ["microsim2real/actuators/__init__.py", "microsim2real/actuators/__init__.py"],
+        ["microsim2real/actuators/servo.py", "microsim2real/actuators/servo.py"],
+        ["microsim2real/calibration/__init__.py", "microsim2real/calibration/__init__.py"],
+        ["microsim2real/calibration/init_actuators_.py", "microsim2real/calibration/init_actuators_.py"]
+    ],
+    "version": "0.1.0"
+}
